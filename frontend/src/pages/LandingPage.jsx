@@ -70,7 +70,7 @@ function LandingPage() {
         </h2>
       </section>
 
-      <div className="landing-band" style={{ backgroundImage: "url(/images/nile-palms.jpg)" }} role="img" aria-label="Fields and palm trees beside the Nile"></div>
+      <div className="landing-band" style={{ backgroundImage: "url(/images/company/nile-valley.jpg)" }} role="img" aria-label="Palm trees and reeds on the bank of the Nile"></div>
 
       {/* 3. How it works */}
       <section className="landing-steps" id="how">
@@ -89,7 +89,7 @@ function LandingPage() {
         ))}
       </section>
 
-      <div className="landing-band" style={{ backgroundImage: "url(/images/fields-aerial.jpg)" }} role="img" aria-label="Farm plots along the Nile from above"></div>
+      <div className="landing-band" style={{ backgroundImage: "url(/images/company/tractor-aerial.jpg)" }} role="img" aria-label="A tractor ploughing beside green fields, from above"></div>
 
       {/* 4. Who it's for */}
       <section className="landing-who" id="who">

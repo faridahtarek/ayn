@@ -10,6 +10,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import Toast from "../components/Toast.jsx";
 import { egp } from "../money.js";
 import { pairProofs, waitingQueue } from "../reviewQueue.js";
+import { exampleFundings, exampleReviews, isExample } from "../examples.js";
 
 // The farm's 4 steps, in order (the same as on the officer's farm page)
 const steps = [
@@ -36,7 +37,11 @@ function ReviewProofPage({ fundings, reviews, loading, onReview }) {
   }
 
   // This proof with its funding (and so its farm)
-  const pair = pairProofs(reviews, fundings).find((p) => p.proof._id === id);
+  // An example (examples.js) is looked up among the examples instead
+  const example = isExample(id);
+  const pair = example
+    ? pairProofs(exampleReviews, exampleFundings).find((p) => p.proof._id === id)
+    : pairProofs(reviews, fundings).find((p) => p.proof._id === id);
   if (!pair) {
     return (
       <div className="screen form-screen co-photo-screen">
@@ -49,10 +54,11 @@ function ReviewProofPage({ fundings, reviews, loading, onReview }) {
   }
 
   // key: a fresh page for each proof, so the note box starts empty again
-  return <ReviewCard key={id} pair={pair} queue={waitingQueue(reviews, fundings)} onReview={onReview} />;
+  // An example has no queue (empty list), and its buttons are swapped for a note
+  return <ReviewCard key={id} pair={pair} queue={example ? [] : waitingQueue(reviews, fundings)} onReview={onReview} example={example} />;
 }
 
-function ReviewCard({ pair, queue, onReview }) {
+function ReviewCard({ pair, queue, onReview, example }) {
   const { proof, funding } = pair;
   const farm = funding.farm;
   const [note, setNote] = useState(proof.reviewNote || "");
@@ -101,7 +107,8 @@ function ReviewCard({ pair, queue, onReview }) {
     }
   }
 
-  const waiting = proof.status === "pending";
+  // Only a real proof waiting for review gets the note box and the two buttons
+  const waiting = proof.status === "pending" && !example;
 
   return (
     <div className="screen form-screen co-photo-screen wide-screen">
@@ -125,6 +132,8 @@ function ReviewCard({ pair, queue, onReview }) {
       <div className="co-frame wide-frame">
         <div className="co-frame-head">
           <div>
+            {/* Use case 5's examples: labelled, so no one mistakes them for a real farm */}
+            {example && <span className="co-badge co-example co-example-inline">Example</span>}
             <h1>{farm.farmerName}</h1>
             <span className="co-frame-id">#{farm._id.slice(-6).toUpperCase()} · {farm.village}, {farm.governorate}</span>
           </div>
@@ -178,6 +187,14 @@ function ReviewCard({ pair, queue, onReview }) {
 
             {error && <p className="error">{error}</p>}
 
+            {/* An example: what the company would do here, with nothing to press */}
+            {example && proof.status === "pending" && (
+              <div className="summary-box soft-glass">
+                <span className="small">This is an example</span>
+                <p className="small example-text">On a real proof, you write a note here and press Confirm (the farmer's reward is released) or Reject (it goes back to the officer for new proof).</p>
+                <Link to="/review" className="main-button">Back to Review proof</Link>
+              </div>
+            )}
             {waiting ? (
               <>
                 {/* A note: optional to confirm, needed to reject */}
@@ -197,7 +214,7 @@ function ReviewCard({ pair, queue, onReview }) {
                   <kbd>←</kbd> <kbd>→</kbd> move between proofs · <kbd>Esc</kbd> back to the list
                 </p>
               </>
-            ) : (
+            ) : proof.status !== "pending" && (
               // Already reviewed: the decision, and the note if there was one
               <div className="summary-box soft-glass">
                 <span className="small">Your decision</span>

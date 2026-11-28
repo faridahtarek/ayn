@@ -2,6 +2,7 @@
 // The officer's pages keep FarmCard.jsx, the slim row
 import { Link } from "react-router";
 import { egp } from "../money.js";
+import { isExample } from "../examples.js";
 
 // What each status is called on screen (the same names as FarmCard.jsx)
 const statusLabels = {
@@ -36,13 +37,16 @@ export function photoFor(farm) {
 // action: the words beside the arrow. showStatus: the status badge, on My farms funded.
 // Use case 5: photo (the proof's photo instead of the farm's), badge and badgeStatus
 // (the proof's own status, e.g. "pending", instead of the farm's)
+// An example farm (examples.js) gets an "Example" badge; without "to" the card is not a link
 function FarmTile({ farm, to, price, action, showStatus, photo, badge, badgeStatus }) {
-  return (
-    <Link className="co-tile" to={to}>
+  const example = isExample(farm._id);
+  const inside = (
+    <>
       {/* The photo, with the governorate and status as small badges on top of it.
           style={{ backgroundImage }}: the photo is set from JSX, like the landing page bands */}
       <div className="co-tile-photo" style={{ backgroundImage: `url(${photo || photoFor(farm)})` }}>
         <span className="co-badge">{farm.governorate}</span>
+        {example && <span className="co-badge co-example">Example</span>}
         {showStatus && (
           <span className={`co-badge co-status co-status-${badgeStatus || farm.status}`}>{badge || statusLabels[farm.status]}</span>
         )}
@@ -58,12 +62,21 @@ function FarmTile({ farm, to, price, action, showStatus, photo, badge, badgeStat
         </span>
         <div className="co-tile-foot">
           <span className="co-tile-price">{price || egp(farm.kitCost)}</span>
-          <span className="co-tile-action">
-            {action}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </span>
+          {/* The arrow only on cards you can open */}
+          {to && (
+            <span className="co-tile-action">
+              {action}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+          )}
         </div>
       </div>
+    </>
+  );
+  if (!to) return <div className="co-tile co-tile-static">{inside}</div>;
+  return (
+    <Link className="co-tile" to={to}>
+      {inside}
     </Link>
   );
 }
