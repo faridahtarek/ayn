@@ -1,13 +1,12 @@
 // Ayn: the company reviews one proof: confirm it (the reward is released) or reject it
 // with a note (it goes back to the officer). Use case 5.
 // The same framed card over the fields as Faridah's farm page (use case 4), with:
-// - a before/after slider: the farm's own photo from registration, and the officer's proof photo
-//   (a farm registered without a photo shows the proof photo alone)
-// - the review queue: "2 of 5", the arrows, or the ← → keys move between proofs,
+// - before and after side by side: the farm's own photo from registration, and the officer's
+//   proof photo (a farm registered without a photo shows the proof photo alone)
+// - the review queue: "2 of 5" and its arrows move between proofs,
 //   and after a decision the page moves on to the next one by itself
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
-import Toast from "../components/Toast.jsx";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
 import { egp } from "../money.js";
 import { pairProofs, waitingQueue } from "../reviewQueue.js";
 import { exampleFundings, exampleReviews, isExample } from "../examples.js";
@@ -65,42 +64,24 @@ function ReviewCard({ pair, queue, onReview, example }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
 
   // Where this proof sits in the queue: -1 if it was already reviewed
+  // (findIndex: like find, but gives the position in the list instead of the item)
   const place = queue.findIndex((p) => p.proof._id === proof._id);
   // The proofs before and after it (none at the ends)
   const previous = place > 0 ? queue[place - 1] : null;
   const next = place >= 0 && place < queue.length - 1 ? queue[place + 1] : null;
-
-  // ← and → move through the queue, Escape goes back to the list
-  // (not while typing the note, where the arrows move the cursor)
-  useEffect(() => {
-    function onKey(e) {
-      if (document.activeElement.tagName === "TEXTAREA") return;
-      if (e.key === "ArrowLeft" && previous) navigate(`/review/${previous.proof._id}`);
-      if (e.key === "ArrowRight" && next) navigate(`/review/${next.proof._id}`);
-      if (e.key === "Escape" && !document.querySelector(".jump-box")) navigate("/review");
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [previous, next]);
 
   async function decide(decision) {
     setError("");
     setBusy(true); // grey out the buttons so one click can't send twice
     try {
       await onReview(proof._id, decision, note);
-      // The message that fades in at the bottom of the next page
-      const message =
-        decision === "confirmed"
-          ? `Confirmed: ${farm.farmerName}'s reward of ${egp(funding.reward)} is released`
-          : `Rejected: ${farm.farmerName}'s proof went back to the officer`;
       // On to the next proof that still waits, or back to the list if this was the last
       // (the queue still holds this proof: skip it)
       const rest = queue.filter((p) => p.proof._id !== proof._id);
       const following = next || rest[0];
-      navigate(following ? `/review/${following.proof._id}` : "/review", { state: { toast: message } });
+      navigate(following ? `/review/${following.proof._id}` : "/review");
     } catch (err) {
       setError(err.message); // e.g. "Write a note so the officer knows what to fix"
       setBusy(false);
@@ -145,14 +126,22 @@ function ReviewCard({ pair, queue, onReview, example }) {
 
         <div className="frame-columns">
           <div className="frame-left">
-            {/* The farm's own photo from registration: compare before and after.
+            {/* The farm's own photo from registration beside the proof: before and after.
                 No photo of its own: show the proof alone, never a library photo as a fake "before" */}
             {farm.photoUrl ? (
-              <BeforeAfter before={farm.photoUrl} after={proof.photoUrl} status={proof.status} />
+              <div className="compare-pair">
+                <div className="co-frame-photo" style={{ backgroundImage: `url(${farm.photoUrl})` }}>
+                  <span className="compare-tag">Before</span>
+                </div>
+                <div className="co-frame-photo" style={{ backgroundImage: `url(${proof.photoUrl})` }}>
+                  <span className={`co-badge co-status co-status-${proof.status}`}>{badgeText[proof.status]}</span>
+                  <span className="compare-tag">Proof</span>
+                </div>
+              </div>
             ) : (
               <div className="co-frame-photo" style={{ backgroundImage: `url(${proof.photoUrl})` }}>
                 <span className={`co-badge co-status co-status-${proof.status}`}>{badgeText[proof.status]}</span>
-                <span className="compare-tag compare-after">Proof</span>
+                <span className="compare-tag">Proof</span>
               </div>
             )}
 
@@ -210,9 +199,6 @@ function ReviewCard({ pair, queue, onReview, example }) {
                 <button className="delete-button" type="button" disabled={busy} onClick={() => decide("rejected")}>
                   Reject and send back
                 </button>
-                <p className="small keys-hint">
-                  <kbd>←</kbd> <kbd>→</kbd> move between proofs · <kbd>Esc</kbd> back to the list
-                </p>
               </>
             ) : proof.status !== "pending" && (
               // Already reviewed: the decision, and the note if there was one
@@ -225,9 +211,6 @@ function ReviewCard({ pair, queue, onReview, example }) {
           </div>
         </div>
       </div>
-
-      {/* key: each visit is a new message, even if the words are the same */}
-      <Toast key={location.key} message={location.state && location.state.toast} />
     </div>
   );
 }
@@ -242,37 +225,6 @@ function QueueArrow({ to, label, d }) {
     <Link className="queue-arrow" to={to} aria-label={label}>
       {icon}
     </Link>
-  );
-}
-
-// Before/after: the farm's photo underneath, the proof photo on top, cut at the slider.
-// Not in the labs: clip-path shows only part of the top photo; the range input
-// (a slider from 0 to 100) moves the cut, and works with the keyboard too
-function BeforeAfter({ before, after, status }) {
-  // Starts a bit past the middle, so the person in the middle of a proof photo shows whole
-  const [cut, setCut] = useState(62);
-  return (
-    <div className="co-frame-photo compare">
-      <div className="compare-layer" style={{ backgroundImage: `url(${before})` }}></div>
-      {/* inset(0 X% 0 0): hides the right X% of the proof photo */}
-      <div className="compare-layer" style={{ backgroundImage: `url(${after})`, clipPath: `inset(0 ${100 - cut}% 0 0)` }}></div>
-      {/* The white line and its round handle, at the cut */}
-      <div className="compare-line" style={{ left: `${cut}%` }}>
-        <span className="compare-handle" aria-hidden="true">‹ ›</span>
-      </div>
-      <span className={`co-badge co-status co-status-${status}`}>{badgeText[status]}</span>
-      <span className="compare-tag compare-after">Proof</span>
-      <span className="compare-tag compare-before">Before</span>
-      <input
-        className="compare-range"
-        type="range"
-        min="0"
-        max="100"
-        value={cut}
-        aria-label="Compare the farm before and the proof photo"
-        onChange={(e) => setCut(Number(e.target.value))}
-      />
-    </div>
   );
 }
 

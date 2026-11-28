@@ -19,7 +19,6 @@ import FarmPage from "./pages/FarmPage.jsx";
 import ProofPage from "./pages/ProofPage.jsx";
 import ReviewsPage from "./pages/ReviewsPage.jsx";
 import ReviewProofPage from "./pages/ReviewProofPage.jsx";
-import QuickJump from "./components/QuickJump.jsx";
 import { getMyFarms, getOpenFarms, createFarm, updateFarm, removeFarm } from "./api/farms.js";
 import { getMyFundings, createFunding, updateFunding, removeFunding } from "./api/fundings.js";
 import { getMyProofs, createProof, updateProof, removeProof } from "./api/proofs.js";
@@ -82,32 +81,46 @@ function App() {
   const [openFarms, setOpenFarms] = useState([]);
   // Use case 5: the proofs of the farms the company funded
   const [reviews, setReviews] = useState([]);
-  const [fundingLoading, setFundingLoading] = useState(isCompany);
+  // One "loading" per list, like the farms and the proofs above
+  const [fundingsLoading, setFundingsLoading] = useState(isCompany);
+  const [openLoading, setOpenLoading] = useState(isCompany);
+  const [reviewsLoading, setReviewsLoading] = useState(isCompany);
   const [fundingError, setFundingError] = useState("");
 
-  // Whenever the logged-in user changes: a company asks the API for both lists
+  // Whenever the logged-in user changes: a company asks the API for its three lists,
+  // each one the lab's way (then, catch, finally)
   useEffect(() => {
     // Visitors and officers have no fundings: empty the lists and stop here
     if (!isCompany) {
       setFundings([]);
       setOpenFarms([]);
       setReviews([]);
-      setFundingLoading(false);
+      setFundingsLoading(false);
+      setOpenLoading(false);
+      setReviewsLoading(false);
       return;
     }
-    setFundingLoading(true);
+    setFundingsLoading(true);
+    setOpenLoading(true);
+    setReviewsLoading(true);
     setFundingError("");
-    // Not in the lab: Promise.all sends the requests at once and waits for all of them;
-    // [mine, open, proofs] takes the answers in the same order (proofs: use case 5)
-    Promise.all([getMyFundings(), getOpenFarms(), getMyReviews()])
-      .then(([mine, open, proofs]) => {
-        setFundings(mine);
-        setOpenFarms(open);
-        setReviews(proofs);
-      })
+    getMyFundings()
+      .then((data) => setFundings(data))
       .catch((err) => setFundingError(err.message))
-      .finally(() => setFundingLoading(false));
+      .finally(() => setFundingsLoading(false));
+    getOpenFarms()
+      .then((data) => setOpenFarms(data))
+      .catch((err) => setFundingError(err.message))
+      .finally(() => setOpenLoading(false));
+    // Use case 5: the proofs of the farms it funded
+    getMyReviews()
+      .then((data) => setReviews(data))
+      .catch((err) => setFundingError(err.message))
+      .finally(() => setReviewsLoading(false));
   }, [user]);
+
+  // The company's pages wait until all three lists have arrived (like loading || proofsLoading)
+  const fundingLoading = fundingsLoading || openLoading || reviewsLoading;
 
   async function fundFarm(farmId, reward) {
     // The API saves the funding and marks the farm "funded"
@@ -236,8 +249,6 @@ function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
 
-      {/* Use case 5: Ctrl + K opens Quick jump on every company page */}
-      {isCompany && <QuickJump fundings={fundings} openFarms={openFarms} reviews={reviews} />}
     </main>
   );
 }

@@ -1,6 +1,6 @@
 // Ayn: the reviews controllers (use case 5). Copies Lab 9's listingController.js,
 // like proofController.js. The company confirms or rejects an officer's proof
-import { getProofsByFarms, getProofById, updateProof } from "../models/Proof.js";
+import { getAllProofs, getProofById, updateProof } from "../models/Proof.js";
 import { getFundingsByCompany, getFundingByFarm, updateFunding } from "../models/Funding.js";
 import { updateFarm } from "../models/Farm.js";
 
@@ -11,10 +11,13 @@ export async function handleGetMine(req, res) {
     return res.status(403).json({ error: "Only companies can review proof" });
   }
   const fundings = await getFundingsByCompany(req.user.id);
-  // map: the list of the farms' _ids, e.g. ["abc", "def"]
+  // map: the list of the farms' _ids as text, e.g. ["abc", "def"]
   // (f.farm is the whole farm, filled in by populate; a deleted farm is null, so skip it)
-  const farmIds = fundings.filter((f) => f.farm).map((f) => f.farm._id);
-  res.json(await getProofsByFarms(farmIds));
+  const farmIds = fundings.filter((f) => f.farm).map((f) => String(f.farm._id));
+  const proofs = await getAllProofs();
+  // Keep the proofs whose farm is one of the company's: includes asks "is it in the list?"
+  // (String: the proof's farm is an ObjectId, compared as text, like Lab 9's owner check)
+  res.json(proofs.filter((p) => farmIds.includes(String(p.farm))));
 }
 
 // PUT /api/reviews/:id: the company confirms or rejects one proof, with a note

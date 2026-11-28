@@ -33,10 +33,9 @@ export async function getProofByFarm(farmId) {
   return Proof.findOne({ farm: farmId });
 }
 
-// Use case 5: the proofs of a list of farms (the farms a company funded)
-// $in: the farm field equals any of the ids in the list
-export async function getProofsByFarms(farmIds) {
-  return Proof.find({ farm: { $in: farmIds } });
+// Use case 5: every proof (the reviews controller keeps only the company's own)
+export async function getAllProofs() {
+  return Proof.find();
 }
 
 export async function getProofById(id) {

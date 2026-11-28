@@ -2,10 +2,9 @@
 // (use case 5). Laid out like My farms funded: the count on a photo, tabs over its
 // edge, and each proof as a photo card (the proof's own photo)
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 import Header from "../components/Header.jsx";
 import FarmTile from "../components/FarmTile.jsx";
-import Toast from "../components/Toast.jsx";
 import { egp } from "../money.js";
 import { pairProofs, feddansSwitched } from "../reviewQueue.js";
 import { exampleFundings, exampleReviews } from "../examples.js";
@@ -23,8 +22,6 @@ const badges = { pending: "To review", confirmed: "Confirmed", rejected: "Reject
 
 function ReviewsPage({ user, fundings, reviews, loading, error, onLogOut }) {
   const [tab, setTab] = useState("pending");
-  // After a decision, the review page sends a message here (see Toast.jsx)
-  const location = useLocation();
 
   const pairs = pairProofs(reviews, fundings);
   // count("pending") = how many proofs are waiting
@@ -111,9 +108,6 @@ function ReviewsPage({ user, fundings, reviews, loading, error, onLogOut }) {
           </div>
         </section>
       )}
-
-      {/* key: each visit is a new message, even if the words are the same */}
-      <Toast key={location.key} message={location.state && location.state.toast} />
     </div>
   );
 }

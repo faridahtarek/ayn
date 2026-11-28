@@ -1,5 +1,5 @@
 // Ayn: the company's proofs, each paired with its funding (use case 5)
-// Used by the review pages, the header badge and the quick jump
+// Used by the review pages and the header badge
 
 // Each proof with the funding of its farm (the funding holds the whole farm,
 // so the page gets the farmer, the kit cost and the reward together).

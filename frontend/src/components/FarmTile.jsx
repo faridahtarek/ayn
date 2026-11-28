@@ -25,12 +25,11 @@ const libraryPhotos = [
 ];
 
 // The farm's own photo, or one from the library.
-// parseInt(..., 16) reads the last 2 characters of the _id as a number, and % keeps it
-// between 0 and 6, so the same farm always gets the same photo
+// The length of the farmer's name picks the photo; % (the remainder, as in Lab 2's
+// even numbers) keeps it between 0 and 6, so the same farm always gets the same photo
 export function photoFor(farm) {
   if (farm.photoUrl) return farm.photoUrl;
-  const n = parseInt(farm._id.slice(-2), 16) || 0;
-  return libraryPhotos[n % libraryPhotos.length];
+  return libraryPhotos[farm.farmerName.length % libraryPhotos.length];
 }
 
 // to: where the card leads. price: the amount in the corner (e.g. the kit cost).
