@@ -946,20 +946,51 @@ a.farm-card:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
 /* cover: photo fills the box */
 .landing-step-photo { height: 220px; border-radius: 22px; background-size: cover; background-position: center; }
 
-/* 4. Who it's for: two flat cards */
+/* 4. Who it's for: two full photo cards, the words over a dark fade at the bottom */
 .landing-who-grid { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; }
 .landing-who-card {
-  padding: 28px;
+  position: relative;  /* relative: the tag and the fade are placed inside it */
+  height: 440px;
   border-radius: 24px;
-  background: rgba(255,255,255,0.045);
-  border: 1px solid rgba(255,255,255,0.07);
+  overflow: hidden;  /* hidden: the fade keeps the round corners */
+  background-size: cover;  /* cover: photo fills the box */
+  background-position: center;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: flex-end;  /* flex-end: the words sit at the bottom */
 }
+/* ::before: an extra layer, the dark fade from clear (top) to almost black (bottom), so the words stay readable */
+.landing-who-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;  /* inset: 0: covers the whole card */
+  background: linear-gradient(180deg, rgba(14,20,17,0) 25%, rgba(14,20,17,0.92) 78%);
+}
+/* The small label in the top corner, on frosted glass */
+.landing-who-tag {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(20,28,24,0.6);
+  backdrop-filter: blur(10px);  /* blur: frosted glass */
+  font-size: 13px;
+  font-weight: 600;
+  color: #C9EAC0;
+}
+/* position: relative: above the fade */
+.landing-who-text { position: relative; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
 /* letter-spacing: tighter letters */
-.landing-who-card h3 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
-.landing-who-card p { margin: 0; font-size: 16px; line-height: 1.55; color: #C3CDC6; }
+.landing-who-card h3 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.6px; }
+.landing-who-card p { margin: 0; font-size: 16px; line-height: 1.55; color: #D5DDD8; }
+/* The ticked list: no bullets, each line a round tick and its words side by side */
+.landing-ticks { list-style: none; margin: 2px 0 6px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.landing-ticks li { display: flex; align-items: center; gap: 12px; font-size: 16px; color: #E4EAE6; }
+/* place-items: center: the tick sits in the middle of its circle; #C9EAC033: the green, see-through */
+.landing-tick { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #C9EAC033; color: #C9EAC0; }
+.landing-who-gold .landing-tick { background: #F2D49B33; color: #F2D49B; }
+/* The company card: sand-gold instead of green */
+.landing-who-gold .landing-who-tag, .landing-who-gold .landing-link { color: #F2D49B; }
 
 /* 5. The last call to action */
 .landing-final { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
@@ -1005,7 +1036,10 @@ a.farm-card:hover { background: rgba(255,255,255,0.06); color: #FFFFFF; }
   .landing-step h3 { font-size: 36px; letter-spacing: -1px; }
   .landing-who-grid { flex-direction: row; }
   /* flex: its share of the space */
-  .landing-who-card { flex: 1; padding: 40px; }
+  .landing-who-card { flex: 1; height: 520px; }
+  .landing-who-text { padding: 40px; }
+  .landing-who-card h3 { font-size: 38px; letter-spacing: -1px; }
+  .landing-ticks li { font-size: 18px; }
   .landing-final h2 { font-size: 64px; }
 }
 

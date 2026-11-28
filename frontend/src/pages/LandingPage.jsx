@@ -9,13 +9,13 @@ const steps = [
     number: "01",
     title: "A cooperative registers the farm.",
     text: "The officer adds the farmer, their land and crop, and a local installer's quote for a drip kit. The farmer never needs an app.",
-    photo: "/images/green-fields.jpg",
+    photo: "/images/farmer-riverbank.jpg",
   },
   {
     number: "02",
     title: "A company funds the kit.",
     text: "Companies browse farms waiting for funding, pay for a kit and set a reward for the farmer.",
-    photo: "/images/nile-village.jpg",
+    photo: "/images/balloon-fields.jpg",
   },
   {
     number: "03",
@@ -24,6 +24,15 @@ const steps = [
     photo: "/images/farmer.jpg",
   },
 ];
+
+// A tick, before each line of the "Who it's for" lists
+function Tick() {
+  return (
+    <span className="landing-tick" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+    </span>
+  );
+}
 
 function LandingPage() {
   return (
@@ -95,16 +104,34 @@ function LandingPage() {
       <section className="landing-who" id="who">
         <span className="landing-eyebrow">Who it's for</span>
         <h2>Two sides. One goal.</h2>
+        {/* Each side as a full photo card: the photo fills the card, the words sit on a dark fade
+            at the bottom. style={{ backgroundImage }}: the photo is set from JSX, like the bands above */}
         <div className="landing-who-grid">
-          <div className="landing-who-card">
-            <h3>Cooperative officers</h3>
-            <p>Register your farmers' land, get their drip kits funded, and upload proof once they're installed.</p>
-            <Link to="/register" className="landing-link">Join as an officer ›</Link>
+          <div className="landing-who-card" style={{ backgroundImage: "url(/images/company/proof-farmer-field.jpg)" }}>
+            <span className="landing-who-tag">For cooperatives</span>
+            <div className="landing-who-text">
+              <h3>Cooperative officers</h3>
+              {/* What an officer does, each line with a tick */}
+              <ul className="landing-ticks">
+                <li><Tick />Register a farm in minutes</li>
+                <li><Tick />Get a company to fund the kit</li>
+                <li><Tick />Upload proof, release the reward</li>
+              </ul>
+              <Link to="/register" className="landing-link">Join as an officer ›</Link>
+            </div>
           </div>
-          <div className="landing-who-card">
-            <h3>Companies</h3>
-            <p>Fund kits for real farms, reward the farmers, and see every farm you switched to drip in one place.</p>
-            <Link to="/register" className="landing-link">Join as a company ›</Link>
+          {/* landing-who-gold: the company side in sand-gold instead of green */}
+          <div className="landing-who-card landing-who-gold" style={{ backgroundImage: "url(/images/company/drip-drops.jpg)" }}>
+            <span className="landing-who-tag">For companies</span>
+            <div className="landing-who-text">
+              <h3>Companies</h3>
+              <ul className="landing-ticks">
+                <li><Tick />Pick a farm waiting for a kit</li>
+                <li><Tick />Set the farmer's reward</li>
+                <li><Tick />See every feddan you switched</li>
+              </ul>
+              <Link to="/register" className="landing-link">Join as a company ›</Link>
+            </div>
           </div>
         </div>
       </section>

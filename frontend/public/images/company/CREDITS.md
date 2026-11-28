@@ -21,3 +21,10 @@ Resized for the web.
 | proof-farmer-harvest.jpg | Unsplash | https://unsplash.com/photos/HFXurfNzDeE |
 | proof-farmer-palms.jpg | zaid mohammed (Pexels) | https://www.pexels.com/photo/man-harvesting-wheat-10221634/ |
 | proof-farmer-field.jpg | Ali Hussein (Pexels) | https://www.pexels.com/photo/a-farmer-holding-a-shovel-11333398/ |
+
+## Landing page
+
+| File | Photographer | Unsplash photo |
+|---|---|---|
+| ../farmer-riverbank.jpg | Goldson kuame | https://unsplash.com/photos/BK-WKxv0Oy0 |
+| ../balloon-fields.jpg | Sebastiano Musmeci | https://unsplash.com/photos/Ddbqe82MjzE |
