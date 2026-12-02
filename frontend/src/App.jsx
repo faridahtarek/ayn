@@ -225,25 +225,29 @@ function App() {
     home = <HomePage user={user} onLogOut={logOut} />;
   }
 
+  // A protected page someone may not open (Lab 9: protected pages redirect to login):
+  // not logged in? to the login page. Logged in with the other role? to their own home
+  const notAllowed = <Navigate to={user ? "/" : "/login"} />;
+
   return (
     <main>
       <Routes>
         <Route path="/" element={home} />
-        <Route path="/farms" element={isOfficer ? <MyFarmsPage user={user} farms={farms} proofs={proofs} loading={loading} error={error} onLogOut={logOut} /> : <Navigate to="/" />} />
-        <Route path="/farms/new" element={isOfficer ? <AddFarmPage onAdd={addFarm} /> : <Navigate to="/" />} />
-        <Route path="/farms/:id/edit" element={isOfficer ? <EditFarmPage farms={farms} loading={loading} onSave={saveFarm} onDelete={deleteFarm} /> : <Navigate to="/" />} />
+        <Route path="/farms" element={isOfficer ? <MyFarmsPage user={user} farms={farms} proofs={proofs} loading={loading} error={error} onLogOut={logOut} /> : notAllowed} />
+        <Route path="/farms/new" element={isOfficer ? <AddFarmPage onAdd={addFarm} /> : notAllowed} />
+        <Route path="/farms/:id/edit" element={isOfficer ? <EditFarmPage farms={farms} loading={loading} onSave={saveFarm} onDelete={deleteFarm} /> : notAllowed} />
         {/* Use case 4: a funded farm's page with its proof, and the proof form */}
         {/* loading || proofsLoading: wait until both lists have arrived */}
-        <Route path="/farms/:id" element={isOfficer ? <FarmPage farms={farms} proofs={proofs} loading={loading || proofsLoading} onDeleteProof={deleteProof} /> : <Navigate to="/" />} />
-        <Route path="/farms/:id/proof" element={isOfficer ? <ProofPage farms={farms} proofs={proofs} loading={loading || proofsLoading} onAdd={addProof} onSave={saveProof} /> : <Navigate to="/" />} />
-        {/* Use case 3: a company's pages (anyone else is sent home) */}
-        <Route path="/browse" element={isCompany ? <BrowseFarmsPage user={user} openFarms={openFarms} reviewCount={reviewCount} loading={fundingLoading} error={fundingError} onLogOut={logOut} /> : <Navigate to="/" />} />
-        <Route path="/browse/:id" element={isCompany ? <FundFarmPage openFarms={openFarms} loading={fundingLoading} onFund={fundFarm} /> : <Navigate to="/" />} />
-        <Route path="/funded" element={isCompany ? <MyFundedFarmsPage user={user} fundings={fundings} reviewCount={reviewCount} loading={fundingLoading} error={fundingError} onLogOut={logOut} /> : <Navigate to="/" />} />
-        <Route path="/funded/:id" element={isCompany ? <EditFundingPage fundings={fundings} reviews={reviews} loading={fundingLoading} onSave={saveReward} onWithdraw={withdrawFunding} /> : <Navigate to="/" />} />
+        <Route path="/farms/:id" element={isOfficer ? <FarmPage farms={farms} proofs={proofs} loading={loading || proofsLoading} onDeleteProof={deleteProof} /> : notAllowed} />
+        <Route path="/farms/:id/proof" element={isOfficer ? <ProofPage farms={farms} proofs={proofs} loading={loading || proofsLoading} onAdd={addProof} onSave={saveProof} /> : notAllowed} />
+        {/* Use case 3: a company's pages (anyone else gets notAllowed) */}
+        <Route path="/browse" element={isCompany ? <BrowseFarmsPage user={user} openFarms={openFarms} reviewCount={reviewCount} loading={fundingLoading} error={fundingError} onLogOut={logOut} /> : notAllowed} />
+        <Route path="/browse/:id" element={isCompany ? <FundFarmPage openFarms={openFarms} loading={fundingLoading} onFund={fundFarm} /> : notAllowed} />
+        <Route path="/funded" element={isCompany ? <MyFundedFarmsPage user={user} fundings={fundings} reviewCount={reviewCount} loading={fundingLoading} error={fundingError} onLogOut={logOut} /> : notAllowed} />
+        <Route path="/funded/:id" element={isCompany ? <EditFundingPage fundings={fundings} reviews={reviews} loading={fundingLoading} onSave={saveReward} onWithdraw={withdrawFunding} /> : notAllowed} />
         {/* Use case 5: the company reviews the proof of the farms it funded */}
-        <Route path="/review" element={isCompany ? <ReviewsPage user={user} fundings={fundings} reviews={reviews} loading={fundingLoading} error={fundingError} onLogOut={logOut} /> : <Navigate to="/" />} />
-        <Route path="/review/:id" element={isCompany ? <ReviewProofPage fundings={fundings} reviews={reviews} loading={fundingLoading} onReview={decideProof} /> : <Navigate to="/" />} />
+        <Route path="/review" element={isCompany ? <ReviewsPage user={user} fundings={fundings} reviews={reviews} loading={fundingLoading} error={fundingError} onLogOut={logOut} /> : notAllowed} />
+        <Route path="/review/:id" element={isCompany ? <ReviewProofPage fundings={fundings} reviews={reviews} loading={fundingLoading} onReview={decideProof} /> : notAllowed} />
         <Route path="/login" element={user ? <Navigate to="/" /> : <LoginPage onLogIn={logIn} />} />
         <Route path="/register" element={user ? <Navigate to="/" /> : <RegisterPage onLogIn={logIn} />} />
         <Route path="*" element={<NotFoundPage />} />
