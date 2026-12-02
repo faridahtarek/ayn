@@ -6,8 +6,6 @@ import Header from "../components/Header.jsx";
 import FarmTile from "../components/FarmTile.jsx";
 import { egp } from "../money.js";
 import { feddansSwitched } from "../reviewQueue.js";
-import { exampleFundings, exampleReviews } from "../examples.js";
-import ExampleNote from "../components/ExampleNote.jsx";
 
 // The filter tabs, and the farm status each one shows
 const tabs = [
@@ -64,19 +62,9 @@ function MyFundedFarmsPage({ user, fundings, reviewCount, loading, error, onLogO
       <section className="co-section">
         {loading && <p className="empty">Loading your farms...</p>}
         {error && <p className="error">{error}</p>}
-        {/* Nothing funded yet: examples at each stage (only the real farms count in the total above) */}
+        {/* Nothing funded yet: say so (everything on this page comes from the API) */}
         {!loading && !error && fundings.length === 0 && (
-          <>
-            <ExampleNote text="Your funded farms will appear here, each with its stage." />
-            <div className="co-grid">
-              {exampleFundings.map((f) => {
-                const proof = exampleReviews.find((p) => p.farm === f.farm._id);
-                return (
-                  <FarmTile key={f._id} farm={f.farm} to={proof && `/review/${proof._id}`} photo={proof && proof.photoUrl} price={egp(f.kitCost + f.reward)} action="See the example" showStatus />
-                );
-              })}
-            </div>
-          </>
+          <p className="empty">You haven't funded a farm yet. Your funded farms will appear here, each with its stage.</p>
         )}
         {!loading && fundings.length > 0 && shown.length === 0 && (
           <p className="empty">No farms with this status.</p>

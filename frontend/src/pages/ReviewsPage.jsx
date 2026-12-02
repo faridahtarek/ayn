@@ -7,8 +7,6 @@ import Header from "../components/Header.jsx";
 import FarmTile from "../components/FarmTile.jsx";
 import { egp } from "../money.js";
 import { pairProofs, feddansSwitched } from "../reviewQueue.js";
-import { exampleFundings, exampleReviews } from "../examples.js";
-import ExampleNote from "../components/ExampleNote.jsx";
 
 // The tabs, and the proof status each one shows
 const tabs = [
@@ -86,28 +84,6 @@ function ReviewsPage({ user, fundings, reviews, loading, error, onLogOut }) {
           ))}
         </div>
       </section>
-
-      {/* No real proof yet: examples, so the company sees how a review works */}
-      {!loading && pairs.length === 0 && (
-        <section className="co-section">
-          <ExampleNote text="Here's how a review works. When officers send proof for the farms you fund, it appears above." />
-          <div className="co-grid">
-            {pairProofs(exampleReviews, exampleFundings).map(({ proof, funding }) => (
-              <FarmTile
-                key={proof._id}
-                farm={funding.farm}
-                to={`/review/${proof._id}`}
-                photo={proof.photoUrl}
-                price={`Reward ${egp(funding.reward)}`}
-                action="Open"
-                showStatus
-                badge={badges[proof.status]}
-                badgeStatus={proof.status}
-              />
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

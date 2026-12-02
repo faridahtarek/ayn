@@ -5,8 +5,6 @@ import { useState } from "react";
 import Header from "../components/Header.jsx";
 import FarmTile from "../components/FarmTile.jsx";
 import { governorates, crops } from "../farmOptions.js";
-import { exampleOpenFarms } from "../examples.js";
-import ExampleNote from "../components/ExampleNote.jsx";
 
 // The size choices: each keeps the farms between min and max feddans
 const sizes = [
@@ -91,16 +89,9 @@ function BrowseFarmsPage({ user, openFarms, reviewCount, loading, error, onLogOu
       <section className="co-section">
         {loading && <p className="empty">Loading farms...</p>}
         {error && <p className="error">{error}</p>}
-        {/* No farm is waiting: examples of what will show up here */}
+        {/* No farm is waiting: say so (everything on this page comes from the API) */}
         {!loading && !error && openFarms.length === 0 && (
-          <>
-            <ExampleNote text="Farms appear here once cooperatives register them, ready for you to fund." />
-            <div className="co-grid">
-              {exampleOpenFarms.map((farm) => (
-                <FarmTile key={farm._id} farm={farm} />
-              ))}
-            </div>
-          </>
+          <p className="empty">No farm is waiting for a company yet. Farms appear here once cooperatives register them.</p>
         )}
         {!loading && openFarms.length > 0 && shown.length === 0 && (
           <p className="empty">No farms match these filters.</p>

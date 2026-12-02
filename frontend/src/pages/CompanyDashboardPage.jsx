@@ -6,8 +6,6 @@ import Header from "../components/Header.jsx";
 import FarmTile from "../components/FarmTile.jsx";
 import { egp } from "../money.js";
 import { feddansSwitched } from "../reviewQueue.js";
-import { exampleOpenFarms, exampleFundings, exampleReviews } from "../examples.js";
-import ExampleNote from "../components/ExampleNote.jsx";
 
 // The 3 stages of a funded farm: its name on screen and its class (colour in index.css)
 const statuses = [
@@ -126,16 +124,9 @@ function CompanyDashboardPage({ user, fundings, openFarms, reviewCount, loading,
         </div>
         {loading && <p className="empty">Loading farms...</p>}
         {error && <p className="error">{error}</p>}
-        {/* No farm is waiting: examples of what will show up here */}
+        {/* No farm is waiting: say so (everything on this page comes from the API) */}
         {!loading && !error && openFarms.length === 0 && (
-          <>
-            <ExampleNote text="Farms appear here once cooperatives register them, ready for you to fund." />
-            <div className="co-grid">
-              {exampleOpenFarms.map((farm) => (
-                <FarmTile key={farm._id} farm={farm} />
-              ))}
-            </div>
-          </>
+          <p className="empty">No farm is waiting for a company yet. Farms appear here once cooperatives register them.</p>
         )}
         <div className="co-grid">
           {waiting.map((farm) => (
@@ -143,25 +134,6 @@ function CompanyDashboardPage({ user, fundings, openFarms, reviewCount, loading,
           ))}
         </div>
       </section>
-
-      {/* Nothing funded yet: one farm's whole journey, as examples (each opens its review) */}
-      {!loading && fundings.length === 0 && (
-        <section className="co-section">
-          <div className="co-section-head">
-            <h2>How it works</h2>
-          </div>
-          <ExampleNote text="Fund a kit, the cooperative installs it and sends proof, you confirm and the farmer's reward is released." />
-          <div className="co-grid">
-            {exampleFundings.map((f) => {
-              // The example's proof, if it has one: the card opens its review
-              const proof = exampleReviews.find((p) => p.farm === f.farm._id);
-              return (
-                <FarmTile key={f._id} farm={f.farm} to={proof && `/review/${proof._id}`} photo={proof && proof.photoUrl} price={egp(f.kitCost + f.reward)} action="See the example" showStatus />
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

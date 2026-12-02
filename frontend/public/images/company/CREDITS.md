@@ -18,8 +18,6 @@ Resized for the web.
 | mudbrick-field.jpg | Mohamad Sameh | https://unsplash.com/photos/g-fqXTTH3oA |
 | nile-feluccas.jpg | Elisabeth Schrubba | https://unsplash.com/photos/vLWVVb6BPsI |
 | drip-drops.jpg | Unsplash | https://unsplash.com/photos/MPBZVmzzMho |
-| proof-farmer-harvest.jpg | Unsplash | https://unsplash.com/photos/HFXurfNzDeE |
-| proof-farmer-palms.jpg | zaid mohammed (Pexels) | https://www.pexels.com/photo/man-harvesting-wheat-10221634/ |
 | proof-farmer-field.jpg | Ali Hussein (Pexels) | https://www.pexels.com/photo/a-farmer-holding-a-shovel-11333398/ |
 
 ## Landing page
