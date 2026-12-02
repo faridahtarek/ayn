@@ -38,7 +38,7 @@ Ayn is a web application where companies pay for small Egyptian farmers to switc
 | # | Use case | What the user does | What they see | What is stored |
 |---|---|---|---|---|
 | 1 | Registration and login | Registers with name, email, password, role (officer or company) and organisation; logs in with email and password | Their home page, with their name in the header | A User, with the password hashed, their role (`officer` if none is chosen) and organisation |
-| 2 | Officer manages farms | A cooperative officer registers a farm (farmer's name and phone, village, governorate, feddans, crop, installer, kit cost), and later edits or deletes it while it is not funded | The "My farms" page, with each farm and its status | A Farm linked to the officer, with the status `open`; it is updated on edit and removed on delete |
+| 2 | Officer manages farms | A cooperative officer registers a farm (farmer's name and phone, village, governorate, feddans, crop, installer, kit cost, and optionally a photo link), and later edits or deletes it while it is not funded | The "My farms" page, with each farm and its status | A Farm linked to the officer, with the status `open`; it is updated on edit and removed on delete |
 | 3 | Company funds a farm | A company opens an open farm, confirms the kit cost and sets a reward for the farmer; later changes the reward or withdraws before proof is uploaded | The farm marked as funded, and the "My farms funded" page with the total it has committed | A Funding linked to the company and the farm; the Farm's status changes to `funded`, and back to `open` on withdraw |
 | 4 | Officer uploads proof | For a funded farm, the officer adds proof of the installation (photo link, installation date, note); later edits it, for example after the company rejects it, or deletes it before the company reviews it | The farm's page with its proof, marked as waiting for review | A Proof linked to the farm and the officer, with the status `pending`; the Farm's status changes to `installed`; an edit sets the Proof back to `pending`, and a delete removes it and sets the Farm back to `funded` |
 | 5 | Company reviews proof | The company opens the farms it funded that have proof, and confirms or rejects each one with a note | The farm marked as confirmed or rejected, and the company's total feddans switched | The Proof's status changes to `confirmed` or `rejected`; on confirm, the Farm's status changes to `confirmed` and the Funding's reward to `released`; on reject, the Farm goes back to `funded` so the officer can send new proof |
@@ -80,6 +80,7 @@ const farmSchema = new mongoose.Schema({
   crop: { type: String, required: true },
   installer: { type: String, required: true }, // the local company that supplies and installs the kit
   kitCost: { type: Number, required: true }, // the installer's quote, in Egyptian pounds
+  photoUrl: { type: String }, // optional: a link to a photo of the farm, no file upload
   status: {
     type: String,
     enum: ['open', 'funded', 'installed', 'confirmed'],
@@ -117,25 +118,24 @@ const proofSchema = new mongoose.Schema({
 
 ## 6. Run it locally
 
-> Leave this section as it is until Submission 2 (Thursday 10 December 2026,
-> 23:59). Then fill it in: we follow these steps to run your project.
+You need Node.js 20.6 or later (`npm start` reads `.env` with `node --env-file`) and a MongoDB Atlas database. Run the back end and the front end in two terminals.
 
 ### Back end
 
 ```bash
 cd backend
 npm install
-# create backend/.env from backend/.env.example (see the table below)
+cp .env.example .env
+# open backend/.env and fill in the two variables below
 npm start
 ```
 
-The API runs on http://localhost:3000.
+The API runs on http://localhost:3000. Check it with http://localhost:3000/api/health, which answers `{"status":"ok"}`.
 
 | Variable in `.env` | What it is |
 |---|---|
-| `MONGODB_URI` | The connection string of your MongoDB Atlas database |
+| `MONGODB_URI` | The connection string of your MongoDB Atlas database. The app stores its data in a database named `ayn`, created on first use |
 | `JWT_SECRET` | Any long random text, used to sign login tokens |
-| [Any other variable] | [What it is] |
 
 ### Front end
 
@@ -145,4 +145,4 @@ npm install
 npm run dev
 ```
 
-The app runs on [the address `npm run dev` prints, e.g. http://localhost:5173].
+The app runs on http://localhost:5173. Register as a cooperative officer to add farms, and as a company to fund them.
