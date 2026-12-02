@@ -55,6 +55,10 @@ export async function handleGetOne(req, res) {
   if (!farm) {
     return res.status(404).json({ error: "Farm not found" });
   }
+  // Logged in is not enough: it must be YOUR farm (farms are not public, unlike Lab 9's listings)
+  if (String(farm.officer) !== req.user.id) {
+    return res.status(403).json({ error: "This is not your farm" });
+  }
   res.json(farm);
 }
 
